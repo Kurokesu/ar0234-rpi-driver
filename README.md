@@ -262,6 +262,28 @@ echo 1 | sudo tee /sys/module/ar0234/parameters/trigger_mode
 > [!NOTE]
 > Module parameter is global: in a multi-camera setup it applies to all AR0234 sensors. To configure each sensor independently, use device tree overlay options instead. Device tree setting takes precedence over module parameter.
 
+#### libcamera timeout
+
+libcamera stops camera when no frame arrives within 1 s. If trigger starts later or pulses come further apart, raise timeout in a copy of pipeline configuration.
+
+On Pi 5 and CM5:
+
+```bash
+cp /usr/share/libcamera/pipeline/rpi/pisp/example.yaml timeout.yaml
+```
+
+On other models:
+
+```bash
+cp /usr/share/libcamera/pipeline/rpi/vc4/rpi_apps.yaml timeout.yaml
+```
+
+In the copy, delete `#` from `"camera_timeout_value_ms":` line and change its value to `60000` (60 s). Point libcamera to it before starting camera:
+
+```bash
+export LIBCAMERA_RPI_CONFIG_FILE=timeout.yaml
+```
+
 ### always-on
 
 `always-on` keeps camera regulator permanently enabled, preventing kernel from powering off sensor during runtime PM suspend.
