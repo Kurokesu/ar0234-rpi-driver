@@ -14,8 +14,8 @@
 #include <linux/delay.h>
 #include <linux/gpio/consumer.h>
 #include <linux/module.h>
-#include <linux/of.h>
 #include <linux/pm_runtime.h>
+#include <linux/property.h>
 #include <linux/regulator/consumer.h>
 
 #include <media/v4l2-cci.h>
@@ -1356,7 +1356,7 @@ static int ar0234_parse_hw_config(struct ar0234 *ar0234)
 	ar0234->pll_config = &ar0234_pll_configs[i];
 
 	hw_config->trigger_mode = -1;
-	if (!of_property_read_u32(dev->of_node, "trigger-mode", &tm)) {
+	if (!device_property_read_u32(dev, "trigger-mode", &tm)) {
 		if (tm >= AR0234_NUM_TRIGGER_MODES) {
 			ret = dev_err_probe(dev, -EINVAL,
 					    "invalid trigger-mode %u\n", tm);
@@ -1365,13 +1365,13 @@ static int ar0234_parse_hw_config(struct ar0234 *ar0234)
 		hw_config->trigger_mode = tm;
 	}
 
-	hw_config->flash_enable = of_property_read_bool(dev->of_node, "flash");
+	hw_config->flash_enable = device_property_read_bool(dev, "flash");
 
 	if (hw_config->flash_enable) {
 		u32 lead = 0, lag = 0;
 
-		of_property_read_u32(dev->of_node, "flash-lead", &lead);
-		of_property_read_u32(dev->of_node, "flash-lag", &lag);
+		device_property_read_u32(dev, "flash-lead", &lead);
+		device_property_read_u32(dev, "flash-lag", &lag);
 
 		if (lead)
 			hw_config->flash_delay = -(s8)lead;
