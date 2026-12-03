@@ -12,4 +12,4 @@ permissions:
 
 jobs:
   kmod:
-    uses: Kurokesu/ci/.github/workflows/rpi-kmod-build.yml@main
+    uses: Kurokesu/ci/.github/workflows/kmod-build-rpi.yml@main
