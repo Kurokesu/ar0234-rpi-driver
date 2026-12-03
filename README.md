@@ -388,6 +388,38 @@ sudo find /usr/local -depth \( -name '*libcamera*' -o -name '*rpicam*' -o -name 
 
 Cleanup complete. Continue with [install steps](#install).
 
+## FAQ
+
+### Why does rpicam-hello say "No cameras available!"?
+
+Check [Install](#install) steps first: `camera_auto_detect=0`, overlay line under `[all]` and `cam0` option matching the port in use. Then check kernel log:
+
+```bash
+dmesg | grep ar0234
+```
+
+`failed to read chip id` means sensor does not answer on I2C:
+
+```text
+ar0234 0-0010: Error reading reg 0x3000: -121
+ar0234 0-0010: error -EREMOTEIO: failed to read chip id
+ar0234 0-0010: probe with driver ar0234 failed with error -121
+```
+
+Check camera port and cable seating, with Pi powered off.
+
+`Could not create camera helper for ar0234` means stock `libcamera` is installed. Install Kurokesu camera stack as shown in [Install](#install).
+
+### Why does camera time out in trigger mode?
+
+With `external-trigger` or `sync-sink`, sensor outputs no frames until `TRIG` pin receives pulses. Without them libcamera reports:
+
+```text
+ERROR RPI pipeline_base.cpp:1398 Camera frontend has timed out!
+```
+
+Check `TRIG` wiring, see [trigger modes](#trigger-modes). If trigger starts later or pulses come more than 1 s apart, raise [libcamera timeout](#libcamera-timeout).
+
 ## Credits
 
 - [Dave Stevenson](https://github.com/6by9) (Raspberry Pi) for sharing modded [ar0234 driver](https://github.com/6by9/linux/tree/rpi-6.12.y-ar0234) and [libcamera](https://github.com/6by9/libcamera/tree/ar0234) code
