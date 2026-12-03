@@ -569,7 +569,6 @@ static int ar0234_set_ctrl(struct v4l2_ctrl *ctrl)
 {
 	struct ar0234 *ar0234 =
 		container_of(ctrl->handler, struct ar0234, ctrl_handler);
-	struct i2c_client *client = v4l2_get_subdevdata(&ar0234->sd);
 	struct v4l2_subdev_state *state;
 	const struct ar0234_mode *mode;
 	int ret = 0;
@@ -584,7 +583,7 @@ static int ar0234_set_ctrl(struct v4l2_ctrl *ctrl)
 	 * Applying V4L2 control value only happens
 	 * when power is up for streaming
 	 */
-	if (pm_runtime_get_if_in_use(&client->dev) == 0)
+	if (pm_runtime_get_if_in_use(ar0234->dev) == 0)
 		return 0;
 
 	switch (ctrl->id) {
@@ -634,15 +633,14 @@ static int ar0234_set_ctrl(struct v4l2_ctrl *ctrl)
 		/* Read only, line length is set with mode registers. */
 		break;
 	default:
-		dev_info(&client->dev,
-			 "ctrl(id:0x%x,val:0x%x) is not handled\n", ctrl->id,
-			 ctrl->val);
+		dev_info(ar0234->dev, "ctrl(id:0x%x,val:0x%x) is not handled\n",
+			 ctrl->id, ctrl->val);
 		ret = -EINVAL;
 		break;
 	}
 
-	pm_runtime_mark_last_busy(&client->dev);
-	pm_runtime_put_autosuspend(&client->dev);
+	pm_runtime_mark_last_busy(ar0234->dev);
+	pm_runtime_put_autosuspend(ar0234->dev);
 
 	return ret;
 }
@@ -1156,7 +1154,6 @@ static const struct v4l2_subdev_internal_ops ar0234_internal_ops = {
 /* Initialize control handlers */
 static int ar0234_init_controls(struct ar0234 *ar0234)
 {
-	struct i2c_client *client = v4l2_get_subdevdata(&ar0234->sd);
 	const struct ar0234_mode *mode = &ar0234_modes[0];
 	struct v4l2_fwnode_device_properties props;
 	struct v4l2_ctrl_handler *ctrl_hdlr;
@@ -1239,14 +1236,14 @@ static int ar0234_init_controls(struct ar0234 *ar0234)
 	if (ctrl)
 		ctrl->flags |= V4L2_CTRL_FLAG_READ_ONLY;
 
-	ret = v4l2_fwnode_device_parse(&client->dev, &props);
+	ret = v4l2_fwnode_device_parse(ar0234->dev, &props);
 	if (!ret)
 		v4l2_ctrl_new_fwnode_properties(ctrl_hdlr, &ar0234_ctrl_ops,
 						&props);
 
 	if (ctrl_hdlr->error) {
 		ret = ctrl_hdlr->error;
-		dev_err(&client->dev, "%s control init failed (%d)\n", __func__,
+		dev_err(ar0234->dev, "%s control init failed (%d)\n", __func__,
 			ret);
 		goto error;
 	}
@@ -1516,10 +1513,10 @@ static void ar0234_remove(struct i2c_client *client)
 	media_entity_cleanup(&sd->entity);
 	ar0234_free_controls(ar0234);
 
-	pm_runtime_disable(&client->dev);
-	if (!pm_runtime_status_suspended(&client->dev))
-		ar0234_power_off(&client->dev);
-	pm_runtime_set_suspended(&client->dev);
+	pm_runtime_disable(ar0234->dev);
+	if (!pm_runtime_status_suspended(ar0234->dev))
+		ar0234_power_off(ar0234->dev);
+	pm_runtime_set_suspended(ar0234->dev);
 }
 
 static const struct of_device_id ar0234_dt_ids[] = {
