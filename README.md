@@ -61,16 +61,16 @@ Make two changes:
 
 1. Find `camera_auto_detect` near the top and set it to `0`:
 
-```ini
-camera_auto_detect=0
-```
+   ```ini
+   camera_auto_detect=0
+   ```
 
 2. Add `dtoverlay=ar0234` under the `[all]` section at the bottom of the file:
 
-```ini
-[all]
-dtoverlay=ar0234
-```
+   ```ini
+   [all]
+   dtoverlay=ar0234
+   ```
 
 *If camera is connected to cam0 port, use `dtoverlay=ar0234,cam0` instead. See [cam0](#cam0).*
 
@@ -90,7 +90,7 @@ rpicam-hello --list-cameras
 
 Expected output (varies by link frequency and lane configuration):
 
-```
+```text
 Available cameras
 -----------------
 0 : ar0234 [1920x1200 10-bit GRBG] (/base/axi/pcie@1000120000/rp1/i2c@80000/ar0234@10)
@@ -117,7 +117,7 @@ rpicam-still -o test.jpg
 `ar0234` overlay supports comma-separated options to override defaults:
 
 | option | description | default |
-|--------|-------------|---------|
+| --- | --- | --- |
 | [`cam0`](#cam0) | Use cam0 port instead of cam1 | cam1 |
 | [`4lane`](#4lane) | Use 4-lane MIPI CSI-2 (if wired) | 2 lanes |
 | [`link-frequency=<Hz>`](#link-frequency) | Set MIPI CSI-2 link frequency (Hz) | 450000000 |
@@ -163,7 +163,7 @@ dtoverlay=ar0234,link-frequency=360000000
 #### Output formats
 
 | Link frequency | Data rate / lane | Lanes | Bit depth | Width | Height | Max FPS |
-|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- |
 | **960×600 (2×2 binned)** | | | | | | |
 | 360 MHz | 720 Mbps | 2 | 8 | 960 | 600 | 119 fps |
 | 450 MHz | 900 Mbps | 2 | 10 | 960 | 600 | 119 fps |
@@ -190,6 +190,7 @@ dtoverlay=ar0234,link-frequency=360000000
 
 > [!TIP]
 > Options can be combined. Example (cam0, 4-lane, 360 MHz):
+>
 > ```ini
 > dtoverlay=ar0234,cam0,4lane,link-frequency=360000000
 > ```
@@ -235,7 +236,7 @@ Where `max_fps` is maximum framerate for your mode from [output formats](#output
 Maximum trigger frequency for pulsed mode:
 
 | Resolution | Lanes | Max trigger frequency |
-|---|---|---|
+| --- | --- | --- |
 | **1920×1200 (full resolution)** | 2 | 30 Hz |
 | | 4 | 60 Hz |
 | **960×600 (2×2 binned)** | 2 | 60 Hz |
