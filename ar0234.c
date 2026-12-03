@@ -146,10 +146,6 @@ MODULE_PARM_DESC(trigger_mode,
 #define AR0234_TEST_PATTERN_FADE_TO_GREY 3
 #define AR0234_TEST_PATTERN_WALKING_1S 256
 
-/* Trigger modes */
-#define AR0234_TRIGGER_MODE_OFF 0
-#define AR0234_TRIGGER_MODE_SLAVE_SYNC 2
-
 #define AR0234_NATIVE_WIDTH 1940U
 #define AR0234_NATIVE_HEIGHT 1220U
 #define AR0234_PIXEL_ARRAY_LEFT 8U
@@ -189,6 +185,13 @@ struct ar0234_reg_sequence {
 enum ar0234_lane_count_id {
 	AR0234_LANE_COUNT_ID_2LANE = 0,
 	AR0234_LANE_COUNT_ID_4LANE,
+};
+
+enum ar0234_trigger_mode_id {
+	AR0234_TRIGGER_MODE_OFF,
+	AR0234_TRIGGER_MODE_EXTERNAL,
+	AR0234_TRIGGER_MODE_SYNC_SINK,
+	AR0234_NUM_TRIGGER_MODES,
 };
 
 /* Sensor mode: resolution, crop and register sequence */
@@ -891,7 +894,7 @@ static int ar0234_stream_on(struct ar0234 *ar0234)
 		u16 reset_val = AR0234_RESET_DEFAULT | AR0234_RESET_GPI_EN |
 				AR0234_RESET_FORCED_PLL_ON;
 
-		if (tm == AR0234_TRIGGER_MODE_SLAVE_SYNC) {
+		if (tm == AR0234_TRIGGER_MODE_SYNC_SINK) {
 			reset_val |= AR0234_RESET_STREAM;
 			ret = cci_write(ar0234->regmap, AR0234_REG_GRR_CONTROL1,
 					AR0234_GRR_SLAVE_SH_SYNC, NULL);
@@ -1352,8 +1355,15 @@ static int ar0234_parse_hw_config(struct ar0234 *ar0234)
 
 	ar0234->pll_config = &ar0234_pll_configs[i];
 
-	ret = of_property_read_u32(dev->of_node, "trigger-mode", &tm);
-	ar0234->hw_config.trigger_mode = (ret == 0) ? tm : -1;
+	hw_config->trigger_mode = -1;
+	if (!of_property_read_u32(dev->of_node, "trigger-mode", &tm)) {
+		if (tm >= AR0234_NUM_TRIGGER_MODES) {
+			ret = dev_err_probe(dev, -EINVAL,
+					    "invalid trigger-mode %u\n", tm);
+			goto error_out;
+		}
+		hw_config->trigger_mode = tm;
+	}
 
 	hw_config->flash_enable = of_property_read_bool(dev->of_node, "flash");
 
