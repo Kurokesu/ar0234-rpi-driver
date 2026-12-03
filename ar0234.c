@@ -1286,6 +1286,9 @@ static int ar0234_parse_hw_config(struct ar0234 *ar0234)
 	/* Get optional reset pin */
 	hw_config->gpio_reset =
 		devm_gpiod_get_optional(dev, "reset", GPIOD_OUT_HIGH);
+	if (IS_ERR(hw_config->gpio_reset))
+		return dev_err_probe(dev, PTR_ERR(hw_config->gpio_reset),
+				     "failed to get reset gpio\n");
 
 	/* Get input clock (extclk) */
 	hw_config->extclk = devm_clk_get(dev, "extclk");
@@ -1404,7 +1407,8 @@ static int ar0234_probe(struct i2c_client *client)
 	ar0234->regmap =
 		devm_cci_regmap_init_i2c(client, AR0234_REG_ADDRESS_BITS);
 	if (IS_ERR(ar0234->regmap))
-		return PTR_ERR(ar0234->regmap);
+		return dev_err_probe(ar0234->dev, PTR_ERR(ar0234->regmap),
+				     "failed to initialize CCI\n");
 
 	/*
 	 * Enable power management. The driver supports runtime PM, but needs to
