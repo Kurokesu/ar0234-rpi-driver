@@ -366,7 +366,7 @@ sudo find /usr/local -depth \( -name '*libcamera*' -o -name '*rpicam*' -o -name 
 
 Cleanup complete. Continue with [install steps](#install).
 
-## Special thanks
+## Credits
 
-- [6by9](https://github.com/6by9) for sharing modded [ar0234 driver](https://github.com/6by9/linux/tree/rpi-6.12.y-ar0234) and [libcamera](https://github.com/6by9/libcamera/tree/ar0234) code.
-- [Will Whang](https://github.com/will127534) for [imx585-v4l2-driver](https://github.com/will127534/imx585-v4l2-driver), used as basis for structuring this driver.
+- [Dave Stevenson](https://github.com/6by9) (Raspberry Pi) for sharing modded [ar0234 driver](https://github.com/6by9/linux/tree/rpi-6.12.y-ar0234) and [libcamera](https://github.com/6by9/libcamera/tree/ar0234) code
+- [Will Whang](https://github.com/will127534) for [imx585-v4l2-driver](https://github.com/will127534/imx585-v4l2-driver), used as basis for structuring this driver
