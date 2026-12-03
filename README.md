@@ -17,7 +17,7 @@ Raspberry Pi kernel driver for Onsemi AR0234, a 2.3 MP global shutter 1/2.6" CMO
 - External trigger modes (pulsed, automatic, sync-sink)
 - Flash output with programmable lead/lag delay
 
-![Kurokesu camera modules connected to a Raspberry Pi 5](https://raw.githubusercontent.com/Kurokesu/ar0234-rpi-driver/main/docs/kurokesu-on-pi.jpg)
+![Kurokesu camera modules connected to a Raspberry Pi 5.](https://raw.githubusercontent.com/Kurokesu/ar0234-rpi-driver/main/docs/kurokesu-on-pi.jpg)
 
 *AR0234 camera modules are available at [kurokesu.com](https://www.kurokesu.com/item/234C-CSI)*
 
@@ -201,7 +201,7 @@ AR0234 supports two external trigger modes. Both use `TRIG` pin on camera module
 
 `TRIG` and `FLASH` signals are available on AUX connector:
 
-![ar0234-aux](https://raw.githubusercontent.com/Kurokesu/ar0234-rpi-driver/main/docs/ar0234-aux.png "ar0234-aux")
+![AR0234 module AUX connector pinout, FLASH, LINE-VALID, FRAME-VALID, TRIG and GND.](https://raw.githubusercontent.com/Kurokesu/ar0234-rpi-driver/main/docs/ar0234-aux.png)
 
 *Full module pinout and AUX connector part number are documented in [234x-CSI wiki page](https://wiki.kurokesu.com/books/mipi-csi2-camera-modules/page/234x-csi)*
 
