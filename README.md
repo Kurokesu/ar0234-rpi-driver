@@ -121,6 +121,9 @@ rpicam-still -o test.jpg
 | [`cam0`](#cam0) | Use cam0 port instead of cam1 | cam1 |
 | [`4lane`](#4lane) | Use 4-lane MIPI CSI-2 (if wired) | 2 lanes |
 | [`link-frequency=<Hz>`](#link-frequency) | Set MIPI CSI-2 link frequency (Hz) | 450000000 |
+| `rotation=<deg>` | Sensor mounting rotation | 180 |
+| `orientation=<n>` | Camera orientation (0 front, 1 back, 2 external) | 2 |
+| `media-controller=0` | Use legacy unicam driver | on |
 | [`external-trigger`](#external-trigger) | Pulse/automatic trigger mode via TRIG pin | off |
 | [`sync-sink`](#sync-sink) | Multi-sensor sync mode (frame timing locked to TRIG pin) | off |
 | [`always-on`](#always-on) | Keep regulator powered (prevents runtime PM power-off) | off |
