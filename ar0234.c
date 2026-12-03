@@ -1415,12 +1415,6 @@ static int ar0234_probe(struct i2c_client *client)
 	if (ret)
 		return ret;
 
-	pm_runtime_set_active(ar0234->dev);
-	pm_runtime_get_noresume(ar0234->dev);
-	pm_runtime_enable(ar0234->dev);
-	pm_runtime_set_autosuspend_delay(ar0234->dev, 1000);
-	pm_runtime_use_autosuspend(ar0234->dev);
-
 	ret = ar0234_identify_module(ar0234);
 	if (ret)
 		goto error_power_off;
@@ -1441,9 +1435,15 @@ static int ar0234_probe(struct i2c_client *client)
 		goto error_power_off;
 	usleep_range(100, 110);
 
+	pm_runtime_set_active(ar0234->dev);
+	pm_runtime_get_noresume(ar0234->dev);
+	pm_runtime_enable(ar0234->dev);
+	pm_runtime_set_autosuspend_delay(ar0234->dev, 1000);
+	pm_runtime_use_autosuspend(ar0234->dev);
+
 	ret = ar0234_init_controls(ar0234);
 	if (ret)
-		goto error_power_off;
+		goto error_pm;
 
 	/* Initialize subdev */
 	ar0234->sd.internal_ops = &ar0234_internal_ops;
@@ -1477,9 +1477,8 @@ static int ar0234_probe(struct i2c_client *client)
 	}
 
 	/*
-	 * Finally, enable autosuspend and decrease the usage count. The device
-	 * will get suspended after the autosuspend delay, turning the power
-	 * off.
+	 * Decrease PM usage count. Device will get suspended after autosuspend
+	 * delay, turning power off.
 	 */
 	pm_runtime_mark_last_busy(ar0234->dev);
 	pm_runtime_put_autosuspend(ar0234->dev);
@@ -1495,9 +1494,12 @@ error_media_entity:
 error_handler_free:
 	ar0234_free_controls(ar0234);
 
-error_power_off:
+error_pm:
 	pm_runtime_disable(ar0234->dev);
 	pm_runtime_put_noidle(ar0234->dev);
+	pm_runtime_set_suspended(ar0234->dev);
+
+error_power_off:
 	ar0234_power_off(ar0234->dev);
 
 	return ret;
