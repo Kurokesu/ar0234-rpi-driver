@@ -1035,8 +1035,7 @@ static int ar0234_disable_streams(struct v4l2_subdev *sd,
 /* Power/clock management functions */
 static int ar0234_power_on(struct device *dev)
 {
-	struct i2c_client *client = to_i2c_client(dev);
-	struct v4l2_subdev *sd = i2c_get_clientdata(client);
+	struct v4l2_subdev *sd = dev_get_drvdata(dev);
 	struct ar0234 *ar0234 = to_ar0234(sd);
 	int ret;
 
@@ -1067,8 +1066,7 @@ reg_off:
 
 static int ar0234_power_off(struct device *dev)
 {
-	struct i2c_client *client = to_i2c_client(dev);
-	struct v4l2_subdev *sd = i2c_get_clientdata(client);
+	struct v4l2_subdev *sd = dev_get_drvdata(dev);
 	struct ar0234 *ar0234 = to_ar0234(sd);
 
 	gpiod_set_value_cansleep(ar0234->hw_config.gpio_reset, 0);
