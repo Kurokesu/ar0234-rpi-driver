@@ -16,5 +16,5 @@ Description: onsemi AR0234 camera driver for Raspberry Pi (DKMS)
  global shutter CMOS sensor, on Raspberry Pi with kernel 6.12 or newer.
  .
  DKMS builds the module on target, so one package covers every Raspberry Pi
- OS release and kernel update. Installing it also places ar0234 overlay
- in /boot/overlays.
+ OS release and kernel update. Installing it also places its device tree
+ overlay in /boot/overlays.
