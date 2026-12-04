@@ -107,12 +107,16 @@ MODULE_PARM_DESC(trigger_mode,
 
 /* AR0234_REG_RESET Bits */
 #define AR0234_RESET_DEFAULT 0x2058
+#define AR0234_RESET_INIT BIT(0)
 #define AR0234_RESET_STREAM BIT(2)
 #define AR0234_RESET_GPI_EN BIT(8)
 #define AR0234_RESET_FORCED_PLL_ON BIT(11)
 
 /* AR0234_REG_GRR_CONTROL1 Bits */
 #define AR0234_GRR_SLAVE_SH_SYNC BIT(8)
+
+/* AR0234_REG_SERIAL_FORMAT Bits */
+#define AR0234_SERIAL_FORMAT_MIPI 0x0200
 
 /* AR0234_REG_LED_FLASH_CONTROL Bits */
 #define AR0234_FLASH_ENABLE BIT(8)
@@ -819,7 +823,8 @@ static int ar0234_soft_reset(struct ar0234 *ar0234)
 	/* 20ms */
 	usleep_range(20000, 21000);
 
-	ret = cci_write(ar0234->regmap, AR0234_REG_RESET, 0x0001, NULL);
+	ret = cci_write(ar0234->regmap, AR0234_REG_RESET, AR0234_RESET_INIT,
+			NULL);
 
 	/* 200ms */
 	usleep_range(200000, 201000);
@@ -929,7 +934,9 @@ static int ar0234_enable_streams(struct v4l2_subdev *sd,
 
 	/* Configure lane count */
 	ret = cci_write(ar0234->regmap, AR0234_REG_SERIAL_FORMAT,
-			(0x0200 | ar0234->hw_config.num_data_lanes), NULL);
+			(AR0234_SERIAL_FORMAT_MIPI |
+			 ar0234->hw_config.num_data_lanes),
+			NULL);
 	if (ret < 0) {
 		dev_err(dev, "%s failed to configure lane count\n", __func__);
 		goto err_rpm_put;
