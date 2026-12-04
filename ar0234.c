@@ -1236,8 +1236,7 @@ static int ar0234_init_controls(struct ar0234 *ar0234)
 
 	if (ctrl_hdlr->error) {
 		ret = ctrl_hdlr->error;
-		dev_err(ar0234->dev, "%s control init failed (%d)\n", __func__,
-			ret);
+		dev_err_probe(ar0234->dev, ret, "failed to init controls\n");
 		goto error;
 	}
 
@@ -1461,22 +1460,22 @@ static int ar0234_probe(struct i2c_client *client)
 
 	ret = media_entity_pads_init(&ar0234->sd.entity, NUM_PADS, ar0234->pad);
 	if (ret) {
-		dev_err(ar0234->dev, "failed to init entity pads: %d\n", ret);
+		dev_err_probe(ar0234->dev, ret, "failed to init entity pads\n");
 		goto error_handler_free;
 	}
 
 	ar0234->sd.state_lock = ar0234->ctrl_handler.lock;
 	ret = v4l2_subdev_init_finalize(&ar0234->sd);
 	if (ret) {
-		dev_err(ar0234->dev, "failed to finalize subdev init: %d\n",
-			ret);
+		dev_err_probe(ar0234->dev, ret,
+			      "failed to finalize subdev init\n");
 		goto error_media_entity;
 	}
 
 	ret = v4l2_async_register_subdev_sensor(&ar0234->sd);
 	if (ret < 0) {
-		dev_err(ar0234->dev,
-			"failed to register sensor sub-device: %d\n", ret);
+		dev_err_probe(ar0234->dev, ret,
+			      "failed to register sensor sub-device\n");
 		goto error_subdev_cleanup;
 	}
 
