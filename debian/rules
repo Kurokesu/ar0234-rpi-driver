@@ -22,4 +22,4 @@ override_dh_install:
 			exit 1; \
 		fi; \
 	fi
-	dh_install ar0234.c ar0234-overlay.dts Makefile dkms.postinst $(DKMS_DEST)
+	dh_install ar0234.c $(wildcard *-overlay.dts) Makefile dkms.postinst $(DKMS_DEST)
