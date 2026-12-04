@@ -551,15 +551,16 @@ static int ar0234_set_analog_gain(struct ar0234 *ar0234, u8 analog_gain)
 	if (ar0234->mfr_30ba != mfr_30ba_val) {
 		ret = cci_write(ar0234->regmap,
 				AR0234_REG_GROUPED_PARAMETER_HOLD, true, NULL);
-		ret = cci_write(ar0234->regmap, AR0234_REG_MFR_30BA,
-				mfr_30ba_val, &ret);
-		ret = cci_write(ar0234->regmap, AR0234_REG_ANALOG_GAIN,
-				analog_gain, &ret);
-		ret = cci_write(ar0234->regmap,
-				AR0234_REG_GROUPED_PARAMETER_HOLD, false, &ret);
+		cci_write(ar0234->regmap, AR0234_REG_MFR_30BA, mfr_30ba_val,
+			  &ret);
+		cci_write(ar0234->regmap, AR0234_REG_ANALOG_GAIN, analog_gain,
+			  &ret);
+		cci_write(ar0234->regmap, AR0234_REG_GROUPED_PARAMETER_HOLD,
+			  false, &ret);
 
 		/* Update cached value */
-		ar0234->mfr_30ba = mfr_30ba_val;
+		if (!ret)
+			ar0234->mfr_30ba = mfr_30ba_val;
 	} else {
 		ret = cci_write(ar0234->regmap, AR0234_REG_ANALOG_GAIN,
 				analog_gain, NULL);
