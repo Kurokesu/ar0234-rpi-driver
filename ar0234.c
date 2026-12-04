@@ -182,11 +182,6 @@ struct ar0234_reg_sequence {
 	const struct cci_reg_sequence *regs;
 };
 
-enum ar0234_lane_count_id {
-	AR0234_LANE_COUNT_ID_2LANE = 0,
-	AR0234_LANE_COUNT_ID_4LANE,
-};
-
 enum ar0234_trigger_mode_id {
 	AR0234_TRIGGER_MODE_OFF,
 	AR0234_TRIGGER_MODE_EXTERNAL,
@@ -444,18 +439,12 @@ static const struct ar0234_pll_config ar0234_pll_configs[] = {
 	},
 };
 
-/* Pixel clock frequencies are based on lane count */
-static const u32 ar0234_freq_pixclk[] = {
-	[AR0234_LANE_COUNT_ID_2LANE] = AR0234_FREQ_PIXCLK_45MHZ,
-	[AR0234_LANE_COUNT_ID_4LANE] = AR0234_FREQ_PIXCLK_90MHZ,
-};
-
 struct ar0234_hw_config {
 	struct clk *extclk;
 	struct regulator_bulk_data supplies[AR0234_NUM_SUPPLIES];
 	struct gpio_desc *gpio_reset;
 	unsigned int num_data_lanes;
-	enum ar0234_lane_count_id lane_count_id;
+	unsigned int pixel_rate;
 	int trigger_mode;
 	bool flash_enable;
 	s8 flash_delay;
@@ -532,8 +521,7 @@ static int ar0234_set_analog_gain(struct ar0234 *ar0234, u8 analog_gain)
 	 * 0x30BA register value lookup based on PIXCLK frequency
 	 * and analog gain level.
 	 */
-	if (ar0234_freq_pixclk[ar0234->hw_config.lane_count_id] ==
-	    AR0234_FREQ_PIXCLK_45MHZ) {
+	if (ar0234->hw_config.pixel_rate == AR0234_FREQ_PIXCLK_45MHZ) {
 		if (analog_gain < 0x36)
 			mfr_30ba_val = AR0234_MFR_30BA_GAIN_BITS(6);
 		else
@@ -852,8 +840,7 @@ static int ar0234_pixclk_config(struct ar0234 *ar0234)
 {
 	int ret = 0;
 
-	if (ar0234_freq_pixclk[ar0234->hw_config.lane_count_id] ==
-	    AR0234_FREQ_PIXCLK_45MHZ) {
+	if (ar0234->hw_config.pixel_rate == AR0234_FREQ_PIXCLK_45MHZ) {
 		ret = cci_multi_reg_write(ar0234->regmap,
 					  pixclk_45mhz_mfr_settings,
 					  ARRAY_SIZE(pixclk_45mhz_mfr_settings),
@@ -1172,7 +1159,7 @@ static int ar0234_init_controls(struct ar0234 *ar0234)
 		return ret;
 
 	/* By default, PIXEL_RATE is read only */
-	pixel_rate = ar0234_freq_pixclk[ar0234->hw_config.lane_count_id];
+	pixel_rate = ar0234->hw_config.pixel_rate;
 	ctrl = v4l2_ctrl_new_std(ctrl_hdlr, &ar0234_ctrl_ops,
 				 V4L2_CID_PIXEL_RATE, pixel_rate, pixel_rate, 1,
 				 pixel_rate);
@@ -1312,10 +1299,10 @@ static int ar0234_parse_hw_config(struct ar0234 *ar0234)
 	/* Check the number of MIPI CSI2 data lanes */
 	switch (ep_cfg.bus.mipi_csi2.num_data_lanes) {
 	case 2:
-		hw_config->lane_count_id = AR0234_LANE_COUNT_ID_2LANE;
+		hw_config->pixel_rate = AR0234_FREQ_PIXCLK_45MHZ;
 		break;
 	case 4:
-		hw_config->lane_count_id = AR0234_LANE_COUNT_ID_4LANE;
+		hw_config->pixel_rate = AR0234_FREQ_PIXCLK_90MHZ;
 		break;
 	default:
 		ret = dev_err_probe(dev, -EINVAL,
