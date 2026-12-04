@@ -820,14 +820,12 @@ static int ar0234_soft_reset(struct ar0234 *ar0234)
 {
 	int ret;
 
-	/* 20ms */
-	usleep_range(20000, 21000);
+	msleep(20);
 
 	ret = cci_write(ar0234->regmap, AR0234_REG_RESET, AR0234_RESET_INIT,
 			NULL);
 
-	/* 200ms */
-	usleep_range(200000, 201000);
+	msleep(200);
 
 	return cci_write(ar0234->regmap, AR0234_REG_RESET, AR0234_RESET_DEFAULT,
 			 &ret);
