@@ -1,3 +1,20 @@
+ar0234-rpi-dkms (1.0.0-1) unstable; urgency=medium
+
+  * Detect mono variant through CUSTOMER_REV register. Report Y8 and
+    Y10 formats on it.
+  * Identify sensor before enabling runtime PM at probe.
+  * Check reset GPIO and register map errors at probe.
+  * Reject device tree trigger-mode values outside 0 to 2 at probe.
+  * Update cached 0x30BA value only after successful gain write.
+  * Report probe errors through dev_err_probe and drop function names
+    from error messages.
+  * Drop duplicate 0x3ECC write from common init.
+  * d/control: Use official onsemi spelling.
+  * d/rules: Install overlay by file pattern.
+  * d/source/README.source: Document install and uninstall scripts.
+
+ -- Danius Kalvaitis <danius@kurokesu.com>  Fri, 04 Dec 2026 19:43:07 +0200
+
 ar0234-rpi-dkms (0.1.2-1) unstable; urgency=medium
 
   * Convert format, crop and blanking to V4L2 subdev state model.
