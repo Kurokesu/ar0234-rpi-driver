@@ -917,7 +917,7 @@ static int ar0234_enable_streams(struct v4l2_subdev *sd,
 	/* Reset */
 	ret = ar0234_soft_reset(ar0234);
 	if (ret < 0) {
-		dev_err(dev, "%s failed to reset\n", __func__);
+		dev_err(dev, "failed to reset\n");
 		goto err_rpm_put;
 	}
 
@@ -925,8 +925,7 @@ static int ar0234_enable_streams(struct v4l2_subdev *sd,
 	ret = ar0234_reg_seq_write(ar0234->regmap,
 				   &ar0234->pll_config->regs_pll);
 	if (ret < 0) {
-		dev_err(dev, "%s failed to configure pll/mipi settings\n",
-			__func__);
+		dev_err(dev, "failed to configure pll/mipi settings\n");
 		goto err_rpm_put;
 	}
 
@@ -936,7 +935,7 @@ static int ar0234_enable_streams(struct v4l2_subdev *sd,
 			 ar0234->hw_config.num_data_lanes),
 			NULL);
 	if (ret < 0) {
-		dev_err(dev, "%s failed to configure lane count\n", __func__);
+		dev_err(dev, "failed to configure lane count\n");
 		goto err_rpm_put;
 	}
 
@@ -944,15 +943,14 @@ static int ar0234_enable_streams(struct v4l2_subdev *sd,
 	ret = cci_multi_reg_write(ar0234->regmap, common_init,
 				  ARRAY_SIZE(common_init), NULL);
 	if (ret < 0) {
-		dev_err(dev, "%s failed to set common settings\n", __func__);
+		dev_err(dev, "failed to set common settings\n");
 		goto err_rpm_put;
 	}
 
 	/* Configure recommended pixclk settings */
 	ret = ar0234_pixclk_config(ar0234);
 	if (ret < 0) {
-		dev_err(dev, "%s failed to apply recommended pixclk settings\n",
-			__func__);
+		dev_err(dev, "failed to apply recommended pixclk settings\n");
 		goto err_rpm_put;
 	}
 
@@ -960,7 +958,7 @@ static int ar0234_enable_streams(struct v4l2_subdev *sd,
 	mode = ar0234_state_get_mode(state);
 	ret = ar0234_reg_seq_write(ar0234->regmap, &mode->reg_sequence);
 	if (ret < 0) {
-		dev_err(dev, "%s failed to set frame format\n", __func__);
+		dev_err(dev, "failed to set frame format\n");
 		goto err_rpm_put;
 	}
 
@@ -972,8 +970,7 @@ static int ar0234_enable_streams(struct v4l2_subdev *sd,
 		ret = cci_write(ar0234->regmap, AR0234_REG_LED_FLASH_CONTROL,
 				flash_val, NULL);
 		if (ret < 0) {
-			dev_err(dev, "%s failed to configure flash\n",
-				__func__);
+			dev_err(dev, "failed to configure flash\n");
 			goto err_rpm_put;
 		}
 	}
@@ -1015,7 +1012,7 @@ static int ar0234_disable_streams(struct v4l2_subdev *sd,
 	ret = cci_write(ar0234->regmap, AR0234_REG_RESET, AR0234_RESET_DEFAULT,
 			NULL);
 	if (ret < 0)
-		dev_err(dev, "%s failed to stop streaming\n", __func__);
+		dev_err(dev, "failed to stop streaming\n");
 
 	__v4l2_ctrl_grab(ar0234->vflip, false);
 	__v4l2_ctrl_grab(ar0234->hflip, false);
@@ -1036,13 +1033,13 @@ static int ar0234_power_on(struct device *dev)
 	ret = regulator_bulk_enable(AR0234_NUM_SUPPLIES,
 				    ar0234->hw_config.supplies);
 	if (ret) {
-		dev_err(dev, "%s: failed to enable regulators\n", __func__);
+		dev_err(dev, "failed to enable regulators\n");
 		return ret;
 	}
 
 	ret = clk_prepare_enable(ar0234->hw_config.extclk);
 	if (ret) {
-		dev_err(dev, "%s: failed to enable clock\n", __func__);
+		dev_err(dev, "failed to enable clock\n");
 		goto reg_off;
 	}
 
